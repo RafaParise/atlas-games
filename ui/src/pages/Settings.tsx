@@ -34,9 +34,14 @@ export function Settings() {
   const [consoles, setConsoles] = useState<ConsoleInfo[]>([]);
   const [installedCores, setInstalledCores] = useState<string[]>([]);
   const [arenaInUse, setArenaInUse] = useState(false);
+  // O texto do campo STUN fica guardado como foi digitado: se viesse só da lista, o Enter no fim sumiria.
+  const [stunText, setStunText] = useState('');
 
   useEffect(() => {
-    if (config) setLocalConfig({ ...config });
+    if (config) {
+      setLocalConfig({ ...config });
+      setStunText(config.network.stun_servers.join('\n'));
+    }
   }, [config]);
 
   useEffect(() => {
@@ -177,8 +182,9 @@ export function Settings() {
 
       {/* Content */}
       <main className="flex-1 overflow-y-auto p-6 lg:p-8">
-        {sections.map(section => (
-          <section key={section.id} className={activeSection === section.id ? 'block' : 'hidden'}>
+        {/* Só a seção aberta é montada (na 0.2.0 o conteúdo dela aparecia dentro das 6, com 5 escondidas). */}
+        {sections.filter(section => section.id === activeSection).map(section => (
+          <section key={section.id} className="block">
             <div className="mb-8">
               <h1 className="text-2xl font-bold text-arena-text flex items-center gap-2">
                 <section.icon className="w-6 h-6 text-arena-accent" />
@@ -504,8 +510,11 @@ export function Settings() {
                     <div>
                       <label className="block text-sm font-medium text-arena-textSecondary mb-1">Servidores STUN</label>
                       <textarea
-                        value={localConfig.network.stun_servers.join('\n')}
-                        onChange={(e) => setLocalConfig({ ...localConfig!, network: { ...localConfig!.network, stun_servers: e.target.value.split('\n').filter(s => s.trim()) } })}
+                        value={stunText}
+                        onChange={(e) => {
+                          setStunText(e.target.value);
+                          setLocalConfig({ ...localConfig!, network: { ...localConfig!.network, stun_servers: e.target.value.split('\n').filter(s => s.trim()) } });
+                        }}
                         className="input min-h-[80px] font-mono text-sm"
                         placeholder="stun.l.google.com:19302&#10;stun1.l.google.com:19302"
                       />

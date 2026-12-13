@@ -67,10 +67,8 @@ describe('Página inicial', () => {
     expect(snes.closest('a')).toHaveAttribute('href', '/library/snes');
   });
 
-  // Achado: o cartão "Nenhum jogo encontrado" (Home.tsx:111-121) fica dentro de uma seção que só aparece
-  // quando já há jogos (linha 93). Com a biblioteca vazia, o convite para configurar as pastas nunca aparece.
-  // `it.fails` passa enquanto o defeito existir; quando for corrigido, troque por `it`.
-  it.fails('com a biblioteca vazia, convida a configurar as pastas', async () => {
+  // Na 0.2.0 este cartão nunca aparecia: ficava dentro de uma seção que só existia com jogos.
+  it('com a biblioteca vazia, convida a configurar as pastas', async () => {
     rust({ get_games: umaPagina([]), get_recent_games: [], get_library_numbers: { ...numeros, games: 0 } });
     abrir(<Home />);
 

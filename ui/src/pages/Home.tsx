@@ -90,41 +90,40 @@ export function Home() {
       </section>
 
       {/* Featured Games */}
-      {(featuredGames.length > 0 || recentGames.length > 0) && (
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-arena-text">Continue Jogando</h2>
-            <Link to="/library" className="text-arena-accent hover:underline text-sm font-medium flex items-center gap-1">
-              Ver todos
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {recentGames.slice(0, 5).map((game) => (
+      {/* Sempre aparece: sem jogos, mostra o convite para configurar as pastas (na 0.2.0 ele nunca aparecia). */}
+      <section>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-arena-text">Continue Jogando</h2>
+          <Link to="/library" className="text-arena-accent hover:underline text-sm font-medium flex items-center gap-1">
+            Ver todos
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {recentGames.slice(0, 5).map((game) => (
+            <GameCard key={game.id} game={game} onLaunch={launchGame} />
+          ))}
+          {recentGames.length === 0 && featuredGames.length > 0 && 
+            featuredGames.map((game) => (
               <GameCard key={game.id} game={game} onLaunch={launchGame} />
-            ))}
-            {recentGames.length === 0 && featuredGames.length > 0 && 
-              featuredGames.map((game) => (
-                <GameCard key={game.id} game={game} onLaunch={launchGame} />
-              ))
-            }
-            {recentGames.length === 0 && featuredGames.length === 0 && !loading && (
-              <div className="col-span-full card p-8 text-center">
-                <Gamepad2 className="w-12 h-12 text-arena-textMuted mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-arena-text mb-1">Nenhum jogo encontrado</h3>
-                <p className="text-arena-textSecondary mb-4">Adicione pastas de jogos nas configurações para começar</p>
-                <Link to="/settings" className="btn-primary inline-flex">
-                  <Settings className="w-4 h-4" />
-                  Configurar pastas
-                </Link>
-              </div>
-            )}
-            {loading && Array.from({ length: 5 }).map((_, i) => (
-              <LoadingSkeleton key={i} className="aspect-[3/4] rounded-xl" />
-            ))}
-          </div>
-        </section>
-      )}
+            ))
+          }
+          {recentGames.length === 0 && featuredGames.length === 0 && !loading && (
+            <div className="col-span-full card p-8 text-center">
+              <Gamepad2 className="w-12 h-12 text-arena-textMuted mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-arena-text mb-1">Nenhum jogo encontrado</h3>
+              <p className="text-arena-textSecondary mb-4">Adicione pastas de jogos nas configurações para começar</p>
+              <Link to="/settings" className="btn-primary inline-flex">
+                <Settings className="w-4 h-4" />
+                Configurar pastas
+              </Link>
+            </div>
+          )}
+          {loading && Array.from({ length: 5 }).map((_, i) => (
+            <LoadingSkeleton key={i} className="aspect-[3/4] rounded-xl" />
+          ))}
+        </div>
+      </section>
 
       {/* Features */}
       <section>

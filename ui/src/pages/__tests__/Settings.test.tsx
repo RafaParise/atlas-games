@@ -24,8 +24,7 @@ async function irPara(secao: string) {
   await userEvent.click(screen.getByRole('button', { name: secao }));
 }
 
-// A tela monta o conteúdo da seção ativa dentro das 6 seções e esconde 5 por CSS (ver o teste "it.fails" no fim).
-// Por isso as buscas olham só a seção visível.
+// As buscas olham só a seção aberta (na 0.2.0 o conteúdo dela era montado 6 vezes, com 5 escondidas).
 function tela() {
   const visivel = document.querySelector('main > section.block');
   if (!visivel) throw new Error('nenhuma seção visível');
@@ -181,10 +180,8 @@ describe('Configurações', () => {
     });
   });
 
-  it.fails('dá para DIGITAR um segundo servidor STUN (Enter no fim da lista)', async () => {
-    // Achado: o onChange do campo STUN faz split('\n').filter(s => s.trim()), e o valor volta como join('\n').
-    // O Enter no fim vira uma linha vazia, o filtro apaga, e o campo some com a quebra de linha:
-    // quem digita "Enter + novo servidor" fica com os dois grudados numa linha só. Colar funciona (teste acima).
+  it('dá para DIGITAR um segundo servidor STUN (Enter no fim da lista)', async () => {
+    // Na 0.2.0 o Enter no fim sumia e os dois servidores ficavam grudados numa linha só.
     rust(base({ update_settings: null }));
     abrirConfig();
     await pronta();
@@ -252,10 +249,8 @@ describe('Configurações', () => {
     expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('os jogos e saves não são tocados'));
   });
 
-  it.fails('monta o conteúdo da seção uma vez só', async () => {
-    // Achado: Settings.tsx faz sections.map e, dentro de CADA <section>, testa activeSection === '...'.
-    // Resultado: o conteúdo da seção ativa existe 6 vezes na página (5 escondidas por CSS).
-    // Na tela não se vê, mas são 6 cópias de cada campo e botão. Este teste passa a valer quando isso mudar.
+  it('monta o conteúdo da seção uma vez só', async () => {
+    // Na 0.2.0 o conteúdo da seção aberta era montado 6 vezes (5 escondidas por CSS).
     rust(base());
     abrirConfig();
     await pronta();

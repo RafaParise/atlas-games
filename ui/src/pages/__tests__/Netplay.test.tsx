@@ -149,6 +149,18 @@ describe('Netplay', () => {
     expect(screen.getByText('Na rede local')).toBeInTheDocument();
   });
 
+  it('latência que não foi medida (0) aparece como "—", e não como "0ms"', async () => {
+    rust(base({ get_relay_session: umaSala() }));
+    abrirNetplay();
+    await waitFor(() => expect(chamadas('get_relay_session')).toHaveLength(1));
+
+    await userEvent.click(screen.getByRole('tab', { name: /Sessões/ }));
+
+    expect(await screen.findByText('Você nesta sala')).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('0ms')).not.toBeInTheDocument();
+  });
+
   it('"Copiar código" copia pelo Rust e avisa', async () => {
     rust(base({ get_relay_session: umaSala(), copy_to_clipboard: null }));
     abrirNetplay();

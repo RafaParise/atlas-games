@@ -27,10 +27,10 @@ export function Home() {
   const features = [
     { icon: Zap, title: 'Performance Nativa', desc: 'Rust + Tauri 2 para inicialização instantânea e uso mínimo de memória' },
     { icon: Gamepad2, title: `${PLATFORMS.length} Consoles`, desc: 'Do Atari 2600 ao PS3, Arcade e PC, com o core escolhido pela nota do computador' },
-    { icon: Users, title: 'Netplay', desc: 'Código de 7 letras na rede local, ou um servidor de partidas seu (atlas relay)' },
+    { icon: Users, title: 'Netplay', desc: 'Código de 7 caracteres na rede local, ou um servidor de partidas seu (atlas relay)' },
     { icon: Shield, title: 'Shaders', desc: 'FSR, Catmull-Rom, Pixel Perfect e CRT, escolhidos pela nota do computador ou por jogo' },
     { icon: Link2, title: 'Junto com o ARENA', desc: 'Com o ARENA aberto, a biblioteca, os favoritos e o Jogar são os dele: duas partes de uma coisa só' },
-    { icon: Settings, title: 'Perfis por Jogo', desc: 'Configurações individuais de emulator, core, shader, controller por título' },
+    { icon: Settings, title: 'Perfis por Jogo', desc: 'Core, shader e tela cheia escolhidos para cada jogo' },
     { icon: Globe, title: 'Interface Moderna', desc: 'React + TypeScript + Tailwind, responsiva, acessível, tema escuro nativo' },
   ];
 
@@ -167,8 +167,8 @@ export function Home() {
         <div className="relative z-10 max-w-2xl mx-auto">
           <h2 className="text-3xl font-bold text-arena-text mb-4">Pronto para jogar?</h2>
           <p className="text-arena-textSecondary mb-6">
-            Configure suas pastas de jogos, baixe os cores necessários e comece a jogar em minutos.
-            Tudo offline, sem telemetria, 100% seu.
+            Configure suas pastas de jogos, baixe os cores necessários e comece a jogar.
+            Sem cadastro e sem telemetria: a internet só é usada para baixar cores e no teste de rede.
           </p>
           <Link to="/settings" className="btn-primary inline-flex items-center gap-2">
             <Settings className="w-5 h-5" />

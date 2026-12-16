@@ -229,11 +229,11 @@ export function GameDetail() {
                 <h2 className="text-lg font-semibold text-arena-text mb-4">Informações</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <InfoRow label="Desenvolvedor" value={game.developer || 'Desconhecido'} Icon={User} />
-                  <InfoRow label="Publicadora" value={game.publisher || 'Desconhecido'} Icon={Globe} />
+                  <InfoRow label="Publicadora" value={game.publisher || 'Desconhecida'} Icon={Globe} />
                   <InfoRow label="Lançamento" value={game.release_date ? new Date(game.release_date).toLocaleDateString('pt-BR') : 'Desconhecido'} Icon={Calendar} />
                   <InfoRow label="Gênero" value={game.genre?.join(', ') || 'Não especificado'} Icon={Tag} />
                   <InfoRow label="Jogadores" value={game.players ? `${game.players}` : 'Desconhecido'} Icon={Users} />
-                  <InfoRow label="Região" value={game.region || 'Desconhecido'} Icon={Globe} />
+                  <InfoRow label="Região" value={game.region || 'Desconhecida'} Icon={Globe} />
                   <InfoRow label="Tamanho" value={game.file_size ? formatBytes(game.file_size) : 'Desconhecido'} Icon={Database} />
                   <InfoRow label="Checksum" value={game.checksum ? game.checksum.substring(0, 16) + '...' : 'N/A'} Icon={Shield} />
                 </div>

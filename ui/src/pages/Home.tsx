@@ -27,10 +27,10 @@ export function Home() {
   const features = [
     { icon: Zap, title: 'Performance Nativa', desc: 'Rust + Tauri 2 para inicialização instantânea e uso mínimo de memória' },
     { icon: Gamepad2, title: `${PLATFORMS.length} Consoles`, desc: 'Do Atari 2600 ao PS3, Arcade e PC, com o core escolhido pela nota do computador' },
-    { icon: Users, title: 'Netplay', desc: 'Código de 7 letras na rede local, ou um servidor de partidas seu (atlas relay)' },
+    { icon: Users, title: 'Netplay', desc: 'Código de 7 caracteres na rede local, ou um servidor de partidas seu (atlas relay)' },
     { icon: Shield, title: 'Shaders', desc: 'FSR, Catmull-Rom, Pixel Perfect e CRT, escolhidos pela nota do computador ou por jogo' },
     { icon: Link2, title: 'Junto com o ARENA', desc: 'Com o ARENA aberto, a biblioteca, os favoritos e o Jogar são os dele: duas partes de uma coisa só' },
-    { icon: Settings, title: 'Perfis por Jogo', desc: 'Configurações individuais de emulator, core, shader, controller por título' },
+    { icon: Settings, title: 'Perfis por Jogo', desc: 'Core, shader e tela cheia escolhidos para cada jogo' },
     { icon: Globe, title: 'Interface Moderna', desc: 'React + TypeScript + Tailwind, responsiva, acessível, tema escuro nativo' },
   ];
 
@@ -90,41 +90,40 @@ export function Home() {
       </section>
 
       {/* Featured Games */}
-      {(featuredGames.length > 0 || recentGames.length > 0) && (
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-arena-text">Continue Jogando</h2>
-            <Link to="/library" className="text-arena-accent hover:underline text-sm font-medium flex items-center gap-1">
-              Ver todos
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {recentGames.slice(0, 5).map((game) => (
+      {/* Sempre aparece: sem jogos, mostra o convite para configurar as pastas (na 0.2.0 ele nunca aparecia). */}
+      <section>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-arena-text">Continue Jogando</h2>
+          <Link to="/library" className="text-arena-accent hover:underline text-sm font-medium flex items-center gap-1">
+            Ver todos
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {recentGames.slice(0, 5).map((game) => (
+            <GameCard key={game.id} game={game} onLaunch={launchGame} />
+          ))}
+          {recentGames.length === 0 && featuredGames.length > 0 && 
+            featuredGames.map((game) => (
               <GameCard key={game.id} game={game} onLaunch={launchGame} />
-            ))}
-            {recentGames.length === 0 && featuredGames.length > 0 && 
-              featuredGames.map((game) => (
-                <GameCard key={game.id} game={game} onLaunch={launchGame} />
-              ))
-            }
-            {recentGames.length === 0 && featuredGames.length === 0 && !loading && (
-              <div className="col-span-full card p-8 text-center">
-                <Gamepad2 className="w-12 h-12 text-arena-textMuted mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-arena-text mb-1">Nenhum jogo encontrado</h3>
-                <p className="text-arena-textSecondary mb-4">Adicione pastas de jogos nas configurações para começar</p>
-                <Link to="/settings" className="btn-primary inline-flex">
-                  <Settings className="w-4 h-4" />
-                  Configurar pastas
-                </Link>
-              </div>
-            )}
-            {loading && Array.from({ length: 5 }).map((_, i) => (
-              <LoadingSkeleton key={i} className="aspect-[3/4] rounded-xl" />
-            ))}
-          </div>
-        </section>
-      )}
+            ))
+          }
+          {recentGames.length === 0 && featuredGames.length === 0 && !loading && (
+            <div className="col-span-full card p-8 text-center">
+              <Gamepad2 className="w-12 h-12 text-arena-textMuted mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-arena-text mb-1">Nenhum jogo encontrado</h3>
+              <p className="text-arena-textSecondary mb-4">Adicione pastas de jogos nas configurações para começar</p>
+              <Link to="/settings" className="btn-primary inline-flex">
+                <Settings className="w-4 h-4" />
+                Configurar pastas
+              </Link>
+            </div>
+          )}
+          {loading && Array.from({ length: 5 }).map((_, i) => (
+            <LoadingSkeleton key={i} className="aspect-[3/4] rounded-xl" />
+          ))}
+        </div>
+      </section>
 
       {/* Features */}
       <section>
@@ -168,8 +167,8 @@ export function Home() {
         <div className="relative z-10 max-w-2xl mx-auto">
           <h2 className="text-3xl font-bold text-arena-text mb-4">Pronto para jogar?</h2>
           <p className="text-arena-textSecondary mb-6">
-            Configure suas pastas de jogos, baixe os cores necessários e comece a jogar em minutos.
-            Tudo offline, sem telemetria, 100% seu.
+            Configure suas pastas de jogos, baixe os cores necessários e comece a jogar.
+            Sem cadastro e sem telemetria: a internet só é usada para baixar cores e no teste de rede.
           </p>
           <Link to="/settings" className="btn-primary inline-flex items-center gap-2">
             <Settings className="w-5 h-5" />

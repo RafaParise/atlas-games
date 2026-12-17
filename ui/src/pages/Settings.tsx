@@ -34,9 +34,14 @@ export function Settings() {
   const [consoles, setConsoles] = useState<ConsoleInfo[]>([]);
   const [installedCores, setInstalledCores] = useState<string[]>([]);
   const [arenaInUse, setArenaInUse] = useState(false);
+  // O texto do campo STUN fica guardado como foi digitado: se viesse só da lista, o Enter no fim sumiria.
+  const [stunText, setStunText] = useState('');
 
   useEffect(() => {
-    if (config) setLocalConfig({ ...config });
+    if (config) {
+      setLocalConfig({ ...config });
+      setStunText(config.network.stun_servers.join('\n'));
+    }
   }, [config]);
 
   useEffect(() => {
@@ -50,10 +55,10 @@ export function Settings() {
   const sections = [
     { id: 'library', label: 'Biblioteca', icon: Gamepad2, desc: 'Pastas de jogos, escaneamento e organização' },
     { id: 'emulators', label: 'Emuladores', icon: Cpu, desc: 'Cores, emuladores e configurações por plataforma' },
-    { id: 'video', label: 'Vídeo & Shaders', icon: Monitor, desc: 'Resolução, shaders, upscaling e perfis de hardware' },
+    { id: 'video', label: 'Vídeo & Shaders', icon: Monitor, desc: 'Shaders e nota do computador' },
     { id: 'network', label: 'Netplay', icon: Users, desc: 'Seu nome, servidor de partidas e STUN' },
     { id: 'ui', label: 'Interface', icon: Palette, desc: 'Tema, idioma, comportamento da janela' },
-    { id: 'advanced', label: 'Avançado', icon: Cog, desc: 'Logs, cache, backup e restaurar' },
+    { id: 'advanced', label: 'Avançado', icon: Cog, desc: 'Servidor local, backup e restaurar padrões' },
   ];
 
   const handleSave = async () => {
@@ -177,8 +182,9 @@ export function Settings() {
 
       {/* Content */}
       <main className="flex-1 overflow-y-auto p-6 lg:p-8">
-        {sections.map(section => (
-          <section key={section.id} className={activeSection === section.id ? 'block' : 'hidden'}>
+        {/* Só a seção aberta é montada (na 0.2.0 o conteúdo dela aparecia dentro das 6, com 5 escondidas). */}
+        {sections.filter(section => section.id === activeSection).map(section => (
+          <section key={section.id} className="block">
             <div className="mb-8">
               <h1 className="text-2xl font-bold text-arena-text flex items-center gap-2">
                 <section.icon className="w-6 h-6 text-arena-accent" />
@@ -195,7 +201,7 @@ export function Settings() {
                     Pastas da Biblioteca
                   </h2>
                   <p className="text-arena-textSecondary text-sm mb-4">
-                    Adicione pastas onde seus jogos estão localizados. O Arena fará o escaneamento automático.
+                    Adicione as pastas onde estão seus jogos e clique em "Escanear agora".
                   </p>
                   <div className="space-y-2 mb-4">
                     {localConfig.games.library_paths.length > 0 ? (
@@ -302,7 +308,7 @@ export function Settings() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-arena-textSecondary mb-1">Diretório de Assets</label>
+                      <label className="block text-sm font-medium text-arena-textSecondary mb-1">Pasta de assets (ainda não usada)</label>
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -456,7 +462,7 @@ export function Settings() {
                         onChange={(e) => setLocalConfig({ ...localConfig!, hardware: { ...localConfig!.hardware, auto_detect: e.target.checked } })}
                         className="w-4 h-4 rounded border-arena-border bg-arena-bgSecondary text-arena-accent focus:ring-arena-accent"
                       />
-                      <span className="text-arena-text">Detecção automática de hardware</span>
+                      <span className="text-arena-text">Detecção automática de hardware (ainda não funciona)</span>
                     </label>
                   </div>
                   <div className="mt-4 max-w-md">
@@ -504,8 +510,11 @@ export function Settings() {
                     <div>
                       <label className="block text-sm font-medium text-arena-textSecondary mb-1">Servidores STUN</label>
                       <textarea
-                        value={localConfig.network.stun_servers.join('\n')}
-                        onChange={(e) => setLocalConfig({ ...localConfig!, network: { ...localConfig!.network, stun_servers: e.target.value.split('\n').filter(s => s.trim()) } })}
+                        value={stunText}
+                        onChange={(e) => {
+                          setStunText(e.target.value);
+                          setLocalConfig({ ...localConfig!, network: { ...localConfig!.network, stun_servers: e.target.value.split('\n').filter(s => s.trim()) } });
+                        }}
                         className="input min-h-[80px] font-mono text-sm"
                         placeholder="stun.l.google.com:19302&#10;stun1.l.google.com:19302"
                       />
@@ -565,7 +574,7 @@ export function Settings() {
                         onChange={(e) => setLocalConfig({ ...localConfig!, ui: { ...localConfig!.ui, grid_view: e.target.checked } })}
                         className="w-4 h-4 rounded border-arena-border bg-arena-bgSecondary text-arena-accent focus:ring-arena-accent"
                       />
-                      <span className="text-arena-text">Visualização em grade por padrão</span>
+                      <span className="text-arena-text">Visualização em grade por padrão (ainda não funciona)</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
@@ -617,7 +626,7 @@ export function Settings() {
                   <div className="flex flex-wrap gap-2">
                     <button className="btn-secondary gap-2" onClick={() => runAction('backup_data', 'Cópia feita')}>
                       <Download className="w-4 h-4" />
-                      Backup configuração
+                      Fazer backup das configurações
                     </button>
                     <button className="btn-secondary gap-2" onClick={handleScanLibrary} disabled={scanning}>
                       <RefreshCw className="w-4 h-4" />

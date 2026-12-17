@@ -37,5 +37,5 @@ Mais de um computador e mais de um assistente mexem aqui. O GitHub é a cópia c
 - Só `127.0.0.1`: nenhum site e nenhum outro computador mexe na biblioteca (sem CORS, `Host` conferido).
 - Na pasta do ARENA, o Atlas grava só em `dados/atlas/`. Nunca apagar jogo, BIOS ou save.
 - Mudança na tela: `ui/src/stores/useStore.ts` tem os mesmos formatos do Rust (`crates/arena-core`). Mudou um, mude o outro.
-- Antes do commit: `cargo test --workspace --exclude arena-tauri` e, em `ui/`, `npx tsc --noEmit`.
+- Antes do commit: `cargo test --workspace --exclude arena-tauri` e, em `ui/`, `npm test` e `npx tsc --noEmit`.
   A tela com os dados de verdade: `python3 testes/teste_tela.py` (precisa do ARENA ao lado, para o navegador sem janela).

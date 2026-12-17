@@ -218,8 +218,8 @@ export function Netplay() {
           <div className="card p-6">
             <h2 className="text-lg font-semibold text-arena-text mb-4">Como funciona</h2>
             <div className="space-y-4 text-arena-textSecondary">
-              <Step number={1} title="Escolha o jogo" desc="Selecione qualquer jogo da sua biblioteca que suporte netplay." />
-              <Step number={2} title="Crie a sessão" desc="Na rede local o código tem 7 letras (vem do endereço do computador). Com servidor de partidas, 6." />
+              <Step number={1} title="Escolha o jogo" desc="Selecione o jogo. Nem todo core funciona em rede." />
+              <Step number={2} title="Crie a sessão" desc="Na rede local o código tem 7 caracteres (vem do endereço do computador). Com servidor de partidas, 6." />
               <Step number={3} title="Compartilhe" desc="Passe o código para quem vai jogar com você." />
               <Step number={4} title="Jogue!" desc="Quem entra escolhe o mesmo jogo e digita o código: o RetroArch conecta direto em você." />
             </div>
@@ -298,7 +298,7 @@ export function Netplay() {
               </button>
 
               <p className="text-center text-sm text-arena-textSecondary">
-                O código deve ser fornecido pelo host da sessão.
+                Peça o código para quem hospeda a sessão.
               </p>
             </div>
           </div>
@@ -307,7 +307,7 @@ export function Netplay() {
             <h3 className="font-medium text-arena-text mb-3">Dicas</h3>
             <ul className="text-sm text-arena-textSecondary space-y-2">
               <li className="flex items-center gap-2"><Gamepad2 className="w-4 h-4" /> Certifique-se de ter o mesmo jogo (mesma região/versão)</li>
-              <li className="flex items-center gap-2"><Wifi className="w-4 h-4" /> Conexão estável recomendada (cabo ou WiFi 5GHz)</li>
+              <li className="flex items-center gap-2"><Wifi className="w-4 h-4" /> Prefira conexão estável: cabo ou Wi-Fi de 5 GHz</li>
               <li className="flex items-center gap-2"><Shield className="w-4 h-4" /> Firewall/antivírus podem bloquear — adicione exceção se necessário</li>
               <li className="flex items-center gap-2"><Clock className="w-4 h-4" /> A sala fecha quando quem hospeda sai</li>
             </ul>
@@ -344,7 +344,7 @@ export function Netplay() {
               </div>
 
               <div>
-                <h3 className="font-medium text-arena-text mb-3">Jogadores Conectados</h3>
+                <h3 className="font-medium text-arena-text mb-3">Você nesta sala</h3>
                 <div className="space-y-2">
                   {currentSession.players?.map((player) => (
                     <div key={player.id} className="flex items-center justify-between p-3 bg-arena-bgTerritory rounded-lg border border-arena-border">
@@ -358,7 +358,7 @@ export function Netplay() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-mono text-arena-text">{player.latency_ms}ms</p>
+                        <p className="text-sm font-mono text-arena-text">{player.latency_ms > 0 ? `${player.latency_ms}ms` : '—'}</p>
                         <p className="text-xs text-arena-textMuted">Latência</p>
                       </div>
                     </div>

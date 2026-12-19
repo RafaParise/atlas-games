@@ -25,6 +25,25 @@ Regras de quem faz o quê: `AGENTS.md`.
 - Conferido: `npm test` (66 passam, 1 deles é o `it.fails` do auto_scan), `npx tsc --noEmit`, `npm run build`
   e `cargo test --workspace --exclude arena-tauri` (29 passam).
 
+## Feito (19/12/2026, Claude Duet, ramos `duet/rodada6-capas` e `duet/rodada6-dados`)
+
+Empilhados sobre `duet/correcoes-0.2.0`. Ordem de juntar: `duet/correcoes-0.2.0`, depois `duet/rodada6-capas`,
+depois `duet/rodada6-dados`. Cada conserto tem um teste que reprova o código antigo.
+
+- Capas: um `capa.png`, `cover.png` ou `boxart.png` solto numa pasta sem nome de console virava a capa de todos os
+  jogos dela. Agora só vale na pasta de um jogo só (teste `capa_generica_so_na_pasta_de_um_jogo`).
+- Backup: "Fazer backup" e logo depois "Limpar banco" ou "Configuração de fábrica" no mesmo segundo falhavam
+  ("output file already exists") e nada era limpo. A segunda cópia agora vai para `<data>-2`
+  (teste `backup_e_limpar_no_mesmo_segundo`).
+- Conferido: `cargo test --workspace --exclude arena-tauri`, `npm test`, `npx tsc --noEmit` e `npm run build`.
+
+Achados sem conserto (precisam de decisão ou de arquivo que não pode ir para o repositório):
+
+- BIOS: se já existe em `retroarch/system` um arquivo com a marca (MD5) errada, "Instalar BIOS" diz que instalou e
+  não troca nada. Consertar pede um teste com uma BIOS de verdade, que não pode entrar no repositório.
+- Ordem da Biblioteca: em "Tempo de jogo", "Avaliação" e "Mais recentes", "Crescente" mostra do maior para o menor.
+  Trocar mexe no que a tela faz hoje: decisão do aluno.
+
 ## Próximo passo (e quem pode fazer)
 
 | # | Tarefa | Quem |

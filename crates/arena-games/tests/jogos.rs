@@ -120,3 +120,24 @@ fn a_biblioteca_filtra_ordena_e_pagina() {
     drop((b, db));
     fs::remove_dir_all(r).unwrap();
 }
+
+#[test]
+fn capa_generica_so_na_pasta_de_um_jogo() {
+    let r = pasta("capas");
+    // Pasta com vários jogos e um cover.png: a imagem não é a capa de nenhum deles.
+    gravar(&r, "variados/Um.sfc", "x");
+    gravar(&r, "variados/Dois.sfc", "x");
+    gravar(&r, "variados/cover.png", "x");
+    // Pasta só de um jogo (com o .cue e a faixa): a capa vale para ele.
+    gravar(&r, "psx/Disco/Disco.cue", "FILE \"Disco (Track 1).bin\" BINARY\n  TRACK 01 MODE2/2352");
+    gravar(&r, "psx/Disco/Disco (Track 1).bin", "x");
+    gravar(&r, "psx/Disco/capa.jpg", "x");
+    // A imagem com o nome do jogo continua valendo em qualquer pasta.
+    gravar(&r, "variados/Dois.png", "x");
+    let jogos = Indexer::new(&r).escanear(&[]);
+    let capa = |nome: &str| jogos.iter().find(|j| j.nome == nome).unwrap().capa.clone();
+    assert_eq!(capa("Um"), None, "cover.png de uma pasta com vários jogos virou capa de todos");
+    assert_eq!(capa("Dois"), Some(r.join("variados/Dois.png")));
+    assert_eq!(capa("Disco"), Some(r.join("psx/Disco/capa.jpg")));
+    fs::remove_dir_all(r).unwrap();
+}

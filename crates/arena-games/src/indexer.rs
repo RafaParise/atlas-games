@@ -1,6 +1,6 @@
 use arena_core::consoles::{self, Console};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use walkdir::{DirEntry, WalkDir};
 
@@ -56,7 +56,7 @@ impl Indexer {
                 extensao: ext,
                 regiao,
                 etiquetas,
-                capa: capa_do_jogo(caminho),
+                capa: None,
                 modificado: meta.modified().ok()
                     .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
                     .map_or(0, |d| d.as_secs() as i64),
@@ -64,6 +64,15 @@ impl Indexer {
             });
         }
         achados.retain(|jogo| !citados.contains(&jogo.caminho));
+        // "capa.png" solta numa pasta com vários jogos não é de nenhum deles: só vale na pasta de um jogo só.
+        let mut por_pasta: HashMap<PathBuf, usize> = HashMap::new();
+        for jogo in &achados {
+            *por_pasta.entry(jogo.caminho.parent().unwrap_or(Path::new("")).to_path_buf()).or_default() += 1;
+        }
+        for jogo in &mut achados {
+            let pasta = jogo.caminho.parent().unwrap_or(Path::new(""));
+            jogo.capa = capa_do_jogo(&jogo.caminho, por_pasta.get(pasta) == Some(&1));
+        }
         achados
     }
 }
@@ -137,11 +146,13 @@ fn separar_nome(arquivo: &str) -> (String, Option<String>, Vec<String>) {
     (if nome.is_empty() { arquivo.to_string() } else { nome }, regiao, etiquetas)
 }
 
-/// A capa: imagem com o nome do jogo, ao lado dele ou em capas/; ou capa, cover ou boxart na pasta só dele.
-fn capa_do_jogo(jogo: &Path) -> Option<PathBuf> {
+/// A capa: imagem com o nome do jogo, ao lado dele ou em capas/; ou capa, cover ou boxart na pasta só dele (a que não
+/// tem nome de console e não guarda outro jogo).
+fn capa_do_jogo(jogo: &Path, unico_na_pasta: bool) -> Option<PathBuf> {
     let pasta = jogo.parent()?;
     let nome = jogo.file_stem()?.to_str()?;
-    let pasta_so_dele = pasta.file_name().and_then(|n| n.to_str()).is_some_and(|n| consoles::por_pasta(n).is_none());
+    let pasta_so_dele = unico_na_pasta
+        && pasta.file_name().and_then(|n| n.to_str()).is_some_and(|n| consoles::por_pasta(n).is_none());
     let mut bases = vec![pasta.join(nome), pasta.join("capas").join(nome), pasta.join("covers").join(nome)];
     if pasta_so_dele {
         bases.extend(["capa", "cover", "boxart"].map(|n| pasta.join(n)));

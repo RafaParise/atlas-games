@@ -49,3 +49,28 @@ async fn a_biblioteca_pelo_navegador_e_so_deste_computador() {
     assert!(jogar.contains("Coloque a pasta dele em retroarch/") || jogar.contains("Baixe pelo RetroArch"), "{jogar}");
     let _ = std::fs::remove_dir_all(&raiz);
 }
+
+#[test]
+fn backup_e_limpar_no_mesmo_segundo() {
+    std::env::set_var("ARENA_PORTA", "1");
+    let raiz = std::env::temp_dir().join(format!("atlas-backup-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&raiz);
+    let servicos = Servicos::abrir(ArenaPaths::em(&raiz)).unwrap();
+    let segundo = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    // "Fazer backup" e logo depois "Limpar banco" (que faz outra cópia antes): os dois no mesmo segundo.
+    for _ in 0..5 {
+        let antes = segundo();
+        let copia = servicos.backup();
+        let limpar = servicos.limpar_banco();
+        if segundo() != antes { continue; } // virou o segundo no meio: tenta de novo
+        let (copia, limpar) = (copia.expect("primeiro backup"), limpar.expect("limpar logo depois do backup"));
+        assert_ne!(copia, limpar, "as duas cópias foram para a mesma pasta");
+        for pasta in [&copia, &limpar] {
+            assert!(std::path::Path::new(pasta).join("atlas.db").is_file());
+            assert!(std::path::Path::new(pasta).join("config.json").is_file());
+        }
+        let _ = std::fs::remove_dir_all(&raiz);
+        return;
+    }
+    panic!("não deu para fazer as duas chamadas no mesmo segundo");
+}

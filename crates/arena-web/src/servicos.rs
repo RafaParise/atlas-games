@@ -348,10 +348,21 @@ impl Servicos {
         self.sessao.lock().unwrap_or_else(|p| p.into_inner()).clone()
     }
 
-    /// Cópia da configuração e do banco numa pasta com a data.
+    /// Cópia da configuração e do banco numa pasta com a data. Duas cópias no mesmo segundo (o "Limpar banco" logo
+    /// depois do "Fazer backup") vão para pastas diferentes: o banco recusa gravar por cima de uma cópia.
     pub fn backup(&self) -> Result<String> {
-        let pasta = self.paths.dados.join("backups").join(chrono_agora().replace(':', "-"));
-        std::fs::create_dir_all(&pasta)?;
+        let backups = self.paths.dados.join("backups");
+        std::fs::create_dir_all(&backups)?;
+        let data = chrono_agora().replace(':', "-");
+        let mut vez = 1;
+        let pasta = loop {
+            let pasta = backups.join(if vez == 1 { data.clone() } else { format!("{data}-{vez}") });
+            match std::fs::create_dir(&pasta) {
+                Ok(()) => break pasta,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && vez < 100 => vez += 1,
+                Err(e) => return Err(e.into()),
+            }
+        };
         self.config().salvar(&ArenaPaths { dados: pasta.clone(), ..self.paths.clone() })?;
         self.db.copiar_para(&pasta.join("atlas.db"))?;
         Ok(pasta.to_string_lossy().into_owned())
